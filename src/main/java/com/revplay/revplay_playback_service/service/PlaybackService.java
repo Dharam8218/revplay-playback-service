@@ -103,12 +103,7 @@ public class PlaybackService {
 
         playbackStateRepository.save(state);
 
-        ListeningHistory history = ListeningHistory.builder()
-                .userId(userId)
-                .songId(songId)
-                .build();
-
-        historyRepository.save(history);
+        saveOrUpdateHistory(userId, songId);
 
         SongResponse song = catalogClient.getSong(songId);
 
@@ -154,12 +149,7 @@ public class PlaybackService {
 
         playbackStateRepository.save(state);
 
-        ListeningHistory history = ListeningHistory.builder()
-                .userId(userId)
-                .songId(nextSong.getSongId())
-                .build();
-
-        historyRepository.save(history);
+        saveOrUpdateHistory(userId, nextSong.getSongId());
     }
 
     public void playPrevious(Long userId) {
@@ -184,12 +174,7 @@ public class PlaybackService {
 
         playbackStateRepository.save(state);
 
-        ListeningHistory history = ListeningHistory.builder()
-                .userId(userId)
-                .songId(previousSong.getSongId())
-                .build();
-
-        historyRepository.save(history);
+        saveOrUpdateHistory(userId, previousSong.getSongId());
     }
 
     public void toggleShuffle(Long userId) {
@@ -255,5 +240,33 @@ public class PlaybackService {
                 .toList();
 
         return catalogClient.getSongsByIds(songIds);
+    }
+
+    private void saveOrUpdateHistory(Long userId, Long songId) {
+
+        ListeningHistory history = historyRepository
+                .findByUserIdAndSongId(userId, songId)
+                .orElse(null);
+
+        if (history != null) {
+
+            history.setPlayedAt(java.time.LocalDateTime.now());
+            historyRepository.save(history);
+
+        } else {
+
+            history = ListeningHistory.builder()
+                    .userId(userId)
+                    .songId(songId)
+                    .build();
+
+            historyRepository.save(history);
+        }
+    }
+
+    public Long getPlayCount(Long userId) {
+
+        return historyRepository.countByUserId(userId);
+
     }
 }

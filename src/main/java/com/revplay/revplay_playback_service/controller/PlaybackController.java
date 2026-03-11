@@ -181,4 +181,12 @@ public class PlaybackController {
                 playbackService.getRecentlyPlayed(userId)
         );
     }
+
+    @GetMapping("/user/{userId}/plays/count")
+    public ResponseEntity<Long> getPlayCount(@PathVariable Long userId) {
+
+        return ResponseEntity.ok(
+                playbackService.getPlayCount(userId)
+        );
+    }
 }

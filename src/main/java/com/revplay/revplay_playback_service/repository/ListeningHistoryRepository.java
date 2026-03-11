@@ -17,4 +17,6 @@ public interface ListeningHistoryRepository extends JpaRepository<ListeningHisto
     List<ListeningHistory> findTop20ByUserIdOrderByPlayedAtDesc(Long userId);
 
     Optional<ListeningHistory> findByUserIdAndSongId(Long userId, Long songId);
+
+    long countByUserId(Long userId);
 }

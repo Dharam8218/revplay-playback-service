@@ -11,7 +11,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "listening_history")
+@Table(
+        name = "listening_history",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"userId", "songId"})
+        }
+)
 public class ListeningHistory {
 
     @Id

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ListeningHistoryRepository extends JpaRepository<ListeningHistory, Long> {
 
@@ -14,4 +15,6 @@ public interface ListeningHistoryRepository extends JpaRepository<ListeningHisto
     Page<ListeningHistory> findByUserIdOrderByPlayedAtDesc(Long userId, Pageable pageable);
 
     List<ListeningHistory> findTop20ByUserIdOrderByPlayedAtDesc(Long userId);
+
+    Optional<ListeningHistory> findByUserIdAndSongId(Long userId, Long songId);
 }

@@ -1,8 +1,11 @@
 package com.revplay.revplay_playback_service.service;
 
 import com.revplay.revplay_playback_service.Enum.RepeatMode;
+import com.revplay.revplay_playback_service.client.AnalyticsClient;
 import com.revplay.revplay_playback_service.client.CatalogClient;
 import com.revplay.revplay_playback_service.dto.request.AddToQueueRequest;
+import com.revplay.revplay_playback_service.dto.request.TrackPlayRequest;
+import com.revplay.revplay_playback_service.dto.response.SongResponse;
 import com.revplay.revplay_playback_service.model.ListeningHistory;
 import com.revplay.revplay_playback_service.model.PlaybackState;
 import com.revplay.revplay_playback_service.model.QueueSong;
@@ -22,6 +25,7 @@ public class PlaybackService {
 
     private final QueueRepository queueRepository;
     private final CatalogClient catalogClient;
+    private final AnalyticsClient analyticsClient;
     private final PlaybackStateRepository playbackStateRepository;
     private final ListeningHistoryRepository historyRepository;
 
@@ -105,6 +109,16 @@ public class PlaybackService {
                 .build();
 
         historyRepository.save(history);
+
+        SongResponse song = catalogClient.getSong(songId);
+
+        TrackPlayRequest request = TrackPlayRequest.builder()
+                .songId(songId)
+                .artistId(song.getArtistId())
+                .userId(userId)
+                .build();
+
+        analyticsClient.trackPlay(request);
     }
 
     public void pauseSong(Long userId) {

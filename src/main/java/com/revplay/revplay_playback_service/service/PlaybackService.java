@@ -13,11 +13,15 @@ import com.revplay.revplay_playback_service.repository.ListeningHistoryRepositor
 import com.revplay.revplay_playback_service.repository.PlaybackStateRepository;
 import com.revplay.revplay_playback_service.repository.QueueRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -218,17 +222,21 @@ public class PlaybackService {
         playbackStateRepository.save(state);
     }
 
-    public List<Object> getListeningHistory(Long userId) {
+    public Page<Object> getListeningHistory(Long userId, Pageable pageable) {
 
-        List<ListeningHistory> history =
-                historyRepository.findByUserIdOrderByPlayedAtDesc(userId);
+        Page<ListeningHistory> historyPage =
+                historyRepository.findByUserIdOrderByPlayedAtDesc(userId, pageable);
 
-        List<Long> songIds = history.stream()
+        List<Long> songIds = historyPage.getContent()
+                .stream()
                 .map(ListeningHistory::getSongId)
-                .toList();
+                .collect(Collectors.toList());
 
-        return catalogClient.getSongsByIds(songIds);
+        List<Object> songs = catalogClient.getSongsByIds(songIds);
+
+        return new PageImpl<>(songs, pageable, historyPage.getTotalElements());
     }
+
 
     public List<Object> getRecentlyPlayed(Long userId) {
 
@@ -237,9 +245,16 @@ public class PlaybackService {
 
         List<Long> songIds = history.stream()
                 .map(ListeningHistory::getSongId)
-                .toList();
+                .collect(Collectors.toList());
 
         return catalogClient.getSongsByIds(songIds);
+    }
+
+    @Transactional
+    public void clearHistory(Long userId) {
+
+        historyRepository.deleteByUserId(userId);
+
     }
 
     private void saveOrUpdateHistory(Long userId, Long songId) {

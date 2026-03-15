@@ -19,4 +19,7 @@ public interface ListeningHistoryRepository extends JpaRepository<ListeningHisto
     Optional<ListeningHistory> findByUserIdAndSongId(Long userId, Long songId);
 
     long countByUserId(Long userId);
+
+    void deleteByUserId(Long userId);
+
 }

@@ -6,6 +6,8 @@ import com.revplay.revplay_playback_service.model.QueueSong;
 import com.revplay.revplay_playback_service.service.PlaybackService;
 import com.revplay.revplay_security.model.JwtUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -157,15 +159,17 @@ public class PlaybackController {
     }
 
     @GetMapping("/history")
-    public ResponseEntity<List<Object>> getHistory(
-            Authentication authentication) {
+    public ResponseEntity<Page<Object>> getHistory(
+            Authentication authentication,
+            Pageable pageable
+    ) {
 
         JwtUser jwtUser = (JwtUser) authentication.getPrincipal();
 
         Long userId = jwtUser.getUserId();
 
         return ResponseEntity.ok(
-                playbackService.getListeningHistory(userId)
+                playbackService.getListeningHistory(userId, pageable)
         );
     }
 
@@ -180,6 +184,18 @@ public class PlaybackController {
         return ResponseEntity.ok(
                 playbackService.getRecentlyPlayed(userId)
         );
+    }
+
+    @DeleteMapping("/clear")
+    public ResponseEntity<Void> clearHistory(Authentication authentication) {
+
+        JwtUser jwtUser = (JwtUser) authentication.getPrincipal();
+
+        Long userId = jwtUser.getUserId();
+
+        playbackService.clearHistory(userId);
+
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/user/{userId}/plays/count")
